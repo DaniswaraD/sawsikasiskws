@@ -37,6 +37,7 @@ body.sm #vig{background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba
 #ars{position:fixed;inset:0;z-index:5;pointer-events:none}
 .ar{position:absolute;left:50%;top:50%;width:26px;height:34px;margin:-17px 0 0 -13px;display:none;filter:drop-shadow(0 0 2px #fff)}
 .ar i{display:block;width:100%;height:100%;background:currentColor;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)}
+
 #lk{position:fixed;inset:0;display:none;z-index:3;pointer-events:none;overflow:hidden}
 #lk i{position:absolute;left:21%;top:16%;width:58%;height:68%;border:4px solid #1d2622;box-shadow:0 0 0 150vmax #0c100e,inset 0 0 50px #000;background:repeating-linear-gradient(0deg,rgba(12,16,14,0) 0,rgba(12,16,14,0) 9px,#0c100e 9px,#0c100e 20px)}
 #fm{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88vh,88vw);height:min(88vh,88vw);background:#000;border:3px solid #888;image-rendering:pixelated;display:none;z-index:6;pointer-events:none;opacity:.95}
@@ -65,6 +66,7 @@ let G={smooth:false,ru:true};try{Object.assign(G,JSON.parse(localStorage.getItem
 let W=160,H=90,img,buf,zb;
 function resize(){H=G.smooth?144:90;W=Math.max(120,Math.min(Math.round(H*2.67),Math.round(H*innerWidth/innerHeight)));cv.width=W;cv.height=H;img=ctx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);zb=new Float32Array(W)}
 addEventListener('resize',resize);resize();
+// ---------- texture ----------
 const TS=32;let sd=7;const sr=()=>(sd=sd*16807%2147483647)/2147483647;
 function mk(f){const t=new Uint8Array(TS*TS*3);for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){const c=f(x,y),i=(y*TS+x)*3;t[i]=c[0];t[i+1]=c[1];t[i+2]=c[2]}return t}
 const nz=()=>sr()*26-13;
@@ -94,6 +96,7 @@ let c=[248,206,56];if(s<.2)c=[190,140,22];else if(r>.62)c=[206,150,24];else if(r
 if(s>=.2&&nx<-.25&&ny<-.25&&r>.5)c=[255,242,160];const l=1-.16*nx,o=(py*16+px)*4;d[o]=c[0]*l;d[o+1]=c[1]*l;d[o+2]=c[2]*l;d[o+3]=255}
 x.putImageData(im,0,0)}));
 const TBL=sprite(32,22,x=>{x.fillStyle='#5a3b22';x.fillRect(0,0,32,5);x.fillStyle='#3c2614';x.fillRect(0,5,32,2);x.fillStyle='#4a2f1b';x.fillRect(2,7,3,15);x.fillRect(27,7,3,15)});
+// ---------- state ----------
 const S={stage:'menu',R:0,got:0,t:0,look:0,lock:false,js:0,turn:null,cd:0,mons:[],ru:null,ruT:0,laughT:0,scrT:20,ehT:.5,note:false,mon:null,pur:null,hd:9,ht:0,hx:0,hy:0,bfsT:0};
 const P={x:2.5,y:3.5,a:0},keys={},D4=[[1,0],[-1,0],[0,1],[0,-1]];
 let mapReady=false,M={w:1,h:1,d:new Uint8Array(1)},btns=[],dist=null,bq=null,cells=[],mmOff=null,lockers=[],tables=[];
@@ -121,6 +124,7 @@ const open=(e,t)=>{const g=e.g,at=(p,q)=>{d[(g.v?q:p)*w+(g.v?p:q)]=t};
 if(e.k==0){const m=(g.a+g.b)>>1;for(let q=m-1;q<=m+1;q++)if(q>=g.a&&q<=g.b)at(g.c,q)}else at(g.c,ri(g.a,g.b))};
 for(const e of edges)e.o=e.k+rd()*2;edges.sort((a,b)=>a.o-b.o);
 for(const e of edges){const x=fd(e.i),y=fd(e.j);if(x!=y){par[x]=y;open(e,0)}else{const pr=e.k==3?.55:e.k==1?.5:.3;if(rd()<pr)open(e,e.k&&rd()<.22?10:0)}}
+const near=(x,y)=>{for(const[a,b]of D4){const X=x+a,Y=y+b;if(X>=0&&Y>=0&&X<w&&Y<h&&own[Y*w+X]>=0)return regs[own[Y*w+X]]}return null};
 for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[y*w+x]==1){let t=1,r=null,sr2=null;for(const[a,b]of D4){const X=x+a,Y=y+b;if(X<0||Y<0||X>=w||Y>=h||own[Y*w+X]<0)continue;const q=regs[own[Y*w+X]];if(q.strip)sr2=q;else r=r||q}
 if(sr2){t=5;if(rd()<.08)t=4}else if(r){t=r.wp;if(rd()<.1)t=8}d[y*w+x]=t}
 for(const r of regs)if(!r.strip&&r.x1-r.x0>=6&&r.y1-r.y0>=6&&rd()<.6){d[(r.y0+2)*w+r.x0+2]=r.wp;d[(r.y1-2)*w+r.x1-2]=r.wp}
@@ -140,6 +144,7 @@ while(btns.length<20){let best=null,bs=-1;for(let i=0;i<80;i++){const c=cand[rd(
 dist=new Int16Array(w*h);bq=new Int32Array(w*h);cells=cand;mmOff=document.createElement('canvas');mmOff.width=w;mmOff.height=h;const mo=mmOff.getContext('2d');for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=d[y*w+x];if(v==0||v==2){mo.fillStyle=v==2?'#a63':'#777';mo.fillRect(x,y,1,1)}else if(v==10){mo.fillStyle='#c84';mo.fillRect(x,y,1,1)}}}
 function bfsTo(sx,sy,out){const w=M.w,q=bq;let qh=0,qt=0;out.fill(-1);const s0=(sy|0)*w+(sx|0);q[qt++]=s0;out[s0]=0;while(qh<qt){const p=q[qh++],x=p%w,y=p/w|0;for(const[a,b]of D4){const X=x+a,Y=y+b;if(X<0||Y<0||X>=w||Y>=M.h)continue;const n=Y*w+X;if((M.d[n]==0||M.d[n]==2)&&!(M.tb&&M.tb[n])&&out[n]<0){out[n]=out[p]+1;q[qt++]=n}}}}
 function bfs(){bfsTo(P.x,P.y,dist)}
+// ---------- audio ----------
 let AC,master,mG,mF,nG,nb,mSrc,userSong=null,songBuf=null;
 const curve=k=>{const n=256,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(3+k)*x*20*PI/180/(PI+k*Math.abs(x))}return c};
 function initAudio(){AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();master=AC.createGain();master.gain.value=1.3;const cp=AC.createDynamicsCompressor();cp.threshold.value=-16;cp.knee.value=12;cp.ratio.value=8;master.connect(cp);cp.connect(AC.destination);
@@ -176,6 +181,7 @@ dl.delayTime.value=.32;fb.gain.value=.45;f.connect(g);g.connect(pan);pan.connect
 function tone(f1,f2,d,type,v){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type=type;f.frequency.value=600;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+d)}
 function thud(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(40,t+.3);g.gain.setValueAtTime(.4,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(master);o.start(t);o.stop(t+.4)}
 const creak=()=>tone(70,98,1.2,'sawtooth',.18);
+// ---------- input ----------
 let jT=null,lT=null,lx=0;const jv={x:0,y:0};
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys[k]=1;if(k=='e')interact();if(k=='m')togMap();if(k=='f')togFl()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
@@ -202,6 +208,7 @@ last=performance.now();requestAnimationFrame(loop)};
 const sv=()=>{try{localStorage.setItem('sdk',JSON.stringify(G))}catch(e){}},ui=()=>{$('gfx').textContent='graphics: '+(G.smooth?'smooth':'pixelated')};
 $('stb').onclick=()=>{$('mb').style.display='none';$('set').style.display='flex';ui()};$('bk').onclick=()=>{$('set').style.display='none';$('mb').style.display='flex'};
 $('gfx').onclick=()=>{G.smooth=!G.smooth;document.body.classList.toggle('sm',G.smooth);resize();sv();ui()};
+// ---------- game ----------
 function fade(cb){S.lock=true;$('fade').style.opacity=1;setTimeout(()=>{cb();$('fade').style.opacity=0;S.lock=false},700)}
 function enterDoor(){const tx=S.hx,ty=S.hy,sx=tx+.5-P.x,sy=ty+.5-P.y,st=Math.abs(sx)>Math.abs(sy)?[Math.sign(sx),0]:[0,Math.sign(sy)],nx=tx+.5+st[0],ny=ty+.5+st[1];if(tile(nx,ny))return;creak();fade(()=>{P.x=nx;P.y=ny})}
 function nearTable(){let b=null,bd=1.5;for(const t of tables){const d=Math.hypot(t.x-P.x,t.y-P.y);if(d<bd){bd=d;b=t}}return b}
@@ -229,6 +236,7 @@ function collect(b){b.got=1;S.got++;S.R=S.got/COINS;thud();lvl();
 if(S.got==1)S.laughT=2;if(SPAWN_AT[S.got]!==undefined){addMon(SPAWN_AT[S.got]);scream(1,3.5)}if(S.got==3)S.ruT=rr(6,12);if(S.got>1&&SPAWN_AT[S.got]===undefined)setTimeout(()=>scream(rr(.35,.6),rr(1.4,2.6),rr(-1,1)),rr(700,2500));
 if(S.got==COINS){S.hid=null;$('lk').style.display='none';togMap(false);S.stage='trans';fade(()=>{S.stage='final';S.R=0;S.mons=[];S.ru=null;colBoxes=[];tables=[];const d=new Uint8Array(3*400).fill(1);for(let y=1;y<10;y++)d[y*3+1]=0;M={w:3,h:400,d};P.x=1.5;P.y=8.5;P.a=-PI/2;S.mon={x:1.5,y:2.5,a:PI/2};lvl(.5);})}}
 function spawnRu(){const c=Math.cos(P.a),s=Math.sin(P.a);let d=0;while(d<12&&!tile(P.x+c*(d+.1),P.y+s*(d+.1)))d+=.1;if(d<4)return false;const q=Math.min(d-.8,rr(5,8));S.ru={x:P.x+c*q,y:P.y+s*q,life:7,a:Math.atan2(-s,-c)};scream(.4,1.2);return true}
+// ---------- monsters ----------
 const COINS=20,SIGHT_MULT=4,PLAYER_VIS=6,SIGHT=SIGHT_MULT*PLAYER_VIS,ARROW_RANGE=15,GHOST_RANGE=30,COIN_SIL=26,CSP=2.6/1.2,MAXSPD=2.75;
 const TY=[{m:1,tint:[1,1,1],col:'#ddd',sil:[235,235,235]},{m:1.1,tint:[1,.12,.12],col:'#e22',sil:[255,50,50]},{m:1.2,tint:[.55,.03,.03],col:'#a00',sil:[210,20,20]},{m:1.3,tint:[.1,.1,.1],col:'#666',sil:[130,130,170]}];
 const SPAWN_AT={2:0,5:1,10:2,15:3};
@@ -288,6 +296,7 @@ if(g=='caught'&&S.turn==null){if(P.y-S.pur.y>.55)S.pur.y+=3*CSP*dt;else if(!S.cu
 function killAudio(){try{if(mSrc)mSrc.stop()}catch(e){}if(master)master.gain.value=0}
 function showDie(){S.stage='end';if(master)master.gain.value=0;for(const i of ['ars','mm','joy','eb','fb','cd','lk','tb','jc'])$(i).style.display='none';cv.style.display='none';$('die').style.display='flex'}
 function showEnd(){S.stage='end';EH=.5;$('ars').style.display='none';$('mm').style.display='none';cv.style.display=$('joy').style.display=$('eb').style.display=$('fb').style.display='none';$('end').style.display='flex';const m=$('mc');m.width=120;m.height=160;const c=m.getContext('2d'),id=c.createImageData(120,160),B=new Uint32Array(id.data.buffer);B.fill(0xFF000000);mesh({x:0,y:0,a:0},{x:1.05,y:0,dx:-1,dy:0,p:.5},120,160,B,null,(r,g,b,d,f)=>(255<<24)|(Math.min(255,b*f*1.6)<<16)|(Math.min(255,g*f*1.6)<<8)|Math.min(255,r*f*1.6),null,new Float32Array(120*160));c.putImageData(id,0,0)}
+// ---------- kamar pembuka ----------
 const RX=59,RY=59;let ROOMM=null,MZ=null,scrCv=null,scrCtx=null,pcui={s:'desk',mode:'pre'};
 const scrTex={w:176,h:90,data:new Uint8ClampedArray(176*90*4)};
 const TABM=(()=>{const b=mdlBuilder();b.box(-.32,-.32,.33,.32,.32,.38,[122,84,50],{top:[140,98,60]});for(const sx of[-1,1])for(const sy of[-1,1])b.box(sx*.27-.025,sy*.27-.025,0,sx*.27+.025,sy*.27+.025,.33,[84,56,32]);return b.build()})();
@@ -316,7 +325,7 @@ B(2.55,1.9,.27,2.98,2.75,.3,[120,92,60],{top:[140,108,70]});for(const[a,c]of[[2.
 B(2.76,2.04,.34,2.86,2.61,.64,[58,58,62]);B(2.8,2.27,.3,2.84,2.38,.34,[50,50,54]);B(2.6,2.15,.3,2.7,2.5,.315,[190,185,170]);
 B(1.4,1.4,.93,1.6,1.6,1,[255,246,214],{em:true});
 b.quad([[X+2.755,Y+2.07,.62],[X+2.755,Y+2.58,.62],[X+2.755,Y+2.58,.36],[X+2.755,Y+2.07,.36]],[[0,0],[1,0],[1,1],[0,1]],{tex:true});
-ROOMM=b.build();ROOMM.tex=scrTex;
+ROOMM=b.build();ROOMM.tex=scrTex;{const V=ROOMM.V,N=ROOMM.N;for(let i=0;i<ROOMM.n;i++){const q=V[i*3];V[i*3]=V[i*3+1];V[i*3+1]=q}for(let k=0;k<N.length;k+=3){const q=N[k];N[k]=N[k+1];N[k+1]=q}}
 colBoxes=[{x0:X+.02,y0:Y+.4,x1:X+.96,y1:Y+.95},{x0:X+1.9,y0:Y+.02,x1:X+2.7,y1:Y+.4},{x0:X+.58,y0:Y+1.02,x1:X+.74,y1:Y+1.18},{x0:X+2.55,y0:Y+1.9,x1:X+2.98,y1:Y+2.75}];
 P.x=X+1.45;P.y=Y+.7;P.a=PI}
 function roomReset(mode,ph,obj){buildRoom();scrCv=scrCv||document.createElement('canvas');scrCv.width=176;scrCv.height=90;scrCtx=scrCv.getContext('2d');pcui={s:'desk',mode};drawScr(null);
@@ -347,8 +356,12 @@ if(S.ph==1&&P.y>RY+3.7){S.ph=2;S.obj='Go back'}
 if(S.ph==2&&P.y<RY+2.7&&P.y>RY&&P.x>RX+.1&&P.x<RX+2.9){S.ph=3;S.obj='suicide';S.mon={x:RX+1.5,y:RY+.9,a:PI/2};S.t3=0;thud()}
 if(S.ph==3){S.t3+=dt;if(S.t3>2.5)S.red=Math.min(1,(S.t3-2.5)/5);if(S.t3>8.5&&!S.tr){S.tr=1;S.lock=true;$('fade').style.opacity=1;setTimeout(startMaze,1000)}}
 if(S.ph==11&&!S.js){if(Math.abs(ad(P.a,PI))<.7)S.lb+=dt;else S.lb=0;if(S.lb>=2){S.ph=12;S.fin2=1;jump()}}}
-function showFinal(){S.stage='end';for(const i of['ars','mm','joy','eb','fb','cd','lk','tb','jc'])$(i).style.display='none';cv.style.display='none';$('dtx').textContent='suicide';$('rty').textContent='suicide';$('rty').onclick=()=>{try{sessionStorage.setItem('sdk_skip','1')}catch(e){}relo()};
-$('sui').onclick=enterBedroom;}
+function showFinal(){S.stage='end';for(const i of['ars','mm','joy','eb','fb','cd','lk','tb','jc'])$(i).style.display='none';cv.style.display='none';$('dtx').textContent='suicide';$('rty').textContent='suicide';$('rty').onclick=()=>{try{sessionStorage.removeItem('sdk_skip')}catch(e){}relo()};$('die').style.display='flex'}
+let ghost=false,taps=0;const ttl=document.querySelector('h1');
+ttl.onclick=()=>{if(++taps<6)return;taps=0;ghost=!ghost;ttl.style.opacity=.3;setTimeout(()=>ttl.style.opacity=1,150)};
+$('rty').onclick=()=>{try{sessionStorage.setItem('sdk_skip','1')}catch(e){}relo()};
+$('sui').onclick=enterBedroom;
+// ---------- render ----------
 let MD=null,EH=.5,ZM=null,ZS=null;
 function mkMDL(V,F){const n=V.length/3,N=new Float32Array(F.length);for(let k=0;k<F.length;k+=3){const a=F[k]*3,b=F[k+1]*3,c=F[k+2]*3,ux=V[b]-V[a],uy=V[b+1]-V[a+1],uz=V[b+2]-V[a+2],vx=V[c]-V[a],vy=V[c+1]-V[a+1],vz=V[c+2]-V[a+2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;N[k]=x/l;N[k+1]=y/l;N[k+2]=z/l}
 return{n,V,F,N,T:new Uint8Array(n),wx:new Float32Array(n),wy:new Float32Array(n),sx:new Float32Array(n),sy:new Float32Array(n),id:new Float32Array(n),dd:new Float32Array(n),ll:new Float32Array(n),zz:new Float32Array(n)}}
@@ -404,6 +417,7 @@ if(!tl)tl=1;let pd=Math.max(side?sdy-ddy:sdx-ddx,.05);zb[x]=pd;
 if(x==W>>1){S.ht=tl;S.hd=pd;S.hx=mx;S.hy=my;S.hs=side;S.hsx=rx>0?1:-1;S.hsy=ry>0?1:-1}
 let wx=side?P.x+pd*rx:P.y+pd*ry;wx-=Math.floor(wx);let tx=wx*TS|0;if((!side&&rx>0)||(side&&ry<0))tx=TS-1-tx;
 const lh=H/pd,y0=H/2-lh*(1-EH),t=T[tl],sh=side?.72:1;for(let y=Math.max(0,y0|0);y<=Math.min(H-1,(y0+lh)|0);y++){let ty=((y-y0)/lh*TS)|0;if(ty>TS-1)ty=TS-1;const i=(ty*TS+tx)*3;let wr=t[i],wg=t[i+1],wb=t[i+2];if(RD){wr+=(170-wr)*RD;wg*=1-.9*RD;wb*=1-.9*RD}fcx=x;fcy=y;buf[y*W+x]=px(wr,wg,wb,pd,sh)}}
+// sprites
 const L=[];const add=(o,s,spr,mn,lift)=>{const sx=o.x-P.x,sy=o.y-P.y;L.push({sx,sy,s,spr,mn,lift:lift||0,d:sx*dx+sy*dy,ph:o.ph||0})};
 const addM=o=>{L.push({d:(o.x-P.x)*dx+(o.y-P.y)*dy,mesh:o})};
 if(S.stage=='house'){for(const t of tables){const dd=(t.x-P.x)*dx+(t.y-P.y)*dy;if(dd>-.8&&dd<16)L.push({d:dd,mesh:{x:t.x,y:t.y,a:0,mdl:TABM}})}for(const b of btns)if(!b.got)add(b,.3,CN[((S.t*9+b.ph*16)|0)&15],.55,.2+.05*Math.sin(S.t*2.2+b.ph*6.28));for(const m of S.mons)if(m.pend<=0&&Math.hypot(m.x-P.x,m.y-P.y)<14){m.tint=TY[m.type].tint;addM(m)}if(S.ru)addM(S.ru)}
@@ -420,6 +434,7 @@ mini();arrows();hud()}
 const grc=$('gr').getContext('2d'),gri=grc.createImageData(384,216);let grf=0;
 function grain(){if(G.smooth||++grf%3)return;const d=gri.data;for(let i=0;i<d.length;i+=4){const v=rd()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}grc.putImageData(gri,0,0)}
 let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);if(S.stage!='end'){render();grain();requestAnimationFrame(loop)}}
+
 (function(){const L=$('load'),bf=$('lbf'),pc=$('lpc'),T=6;let n=0;
 const up=()=>{const v=Math.round(n/T*100);bf.style.width=v+'%';pc.textContent=v+'%';if(n>=T)setTimeout(()=>{L.style.display='none'},150)},ok=()=>{n++;up()},tm=(f)=>setTimeout(f,7000);
 let a=false;const once=f=>()=>{if(!a){a=true;f()}};
