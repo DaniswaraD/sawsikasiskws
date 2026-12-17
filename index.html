@@ -385,7 +385,7 @@ if(st=='room'&&!S.lock&&!S.js&&!S.pc)h=roomHint();
 const e=$('hint');if(e.textContent!=h)e.textContent=h;e.style.display=h?'block':'none';
 if(mapOn){if(on)fmap();else togMap(false)}}
 const jimg=new Image();jimg.src='jumpscare.png';
-function jump(){if(S.js>0)return;if(dev){if(S.fin2)showFinal();return}if(S.fin2&&master)master.gain.value=1.3;togMap(false);S.js=1.3;const w=jc.width=320,h=jc.height=Math.round(320*innerHeight/innerWidth),c=jc.getContext('2d');jc.style.display='block';
+function jump(){if(S.js>0)return;if(S.fin2&&master)master.gain.value=1.3;togMap(false);S.js=1.3;const w=jc.width=320,h=jc.height=Math.round(320*innerHeight/innerWidth),c=jc.getContext('2d');jc.style.display='block';
 if(jimg.complete&&jimg.naturalWidth){const s=Math.max(w/jimg.naturalWidth,h/jimg.naturalHeight);c.drawImage(jimg,(w-jimg.naturalWidth*s)/2,(h-jimg.naturalHeight*s)/2,jimg.naturalWidth*s,jimg.naturalHeight*s)}
 else{c.fillStyle='#000';c.fillRect(0,0,w,h);c.fillStyle='#ddd';c.beginPath();c.ellipse(w/2,h/2,h*.32,h*.46,0,0,7);c.fill();c.fillStyle='#000';[-1,1].forEach(s=>{c.beginPath();c.ellipse(w/2+s*h*.13,h*.4,h*.07,h*.1,0,0,7);c.fill()});c.beginPath();c.ellipse(w/2,h*.7,h*.09,h*.16,0,0,7);c.fill();c.fillStyle='rgba(200,0,0,.3)';c.fillRect(0,0,w,h)}
 scream(1,1.4,0,true)}
@@ -415,7 +415,7 @@ if(see){m.st='chase';m.lsx=P.x;m.lsy=P.y}else if(m.st=='chase'){m.st='search';m.
 if(m.st=='chase')follow(m,dist,P.x,P.y,sp,dt);
 else if(m.st=='search'){follow(m,m.fld,m.tx,m.ty,sp*.85,dt);m.wt-=dt;if(Math.hypot(m.tx-m.x,m.ty-m.y)<.45||m.wt<=0){m.st='wander';m.loc=9;newTarget(m)}}
 else{follow(m,m.fld,m.tx,m.ty,sp*.6,dt);m.wt-=dt;if(m.loc>0)m.loc-=dt;if(Math.hypot(m.tx-m.x,m.ty-m.y)<.45||m.wt<=0)newTarget(m)}
-if(m.stun<=0&&!S.hid&&!dev&&Math.hypot(P.x-m.x,P.y-m.y)<.7){S.die=1;jump();return}}}
+if(m.stun<=0&&!S.hid&&Math.hypot(P.x-m.x,P.y-m.y)<.7){S.die=1;jump();return}}}
 const flr=y=>M.fy&&y>=M.fy?1:0;
 function arrows(){const c=$('ars');if(S.stage!='house'){c.style.display='none';return}c.style.display='block';
 const ms=S.mons.filter(m=>m.pend<=0&&Math.hypot(m.x-P.x,m.y-P.y)<ARROW_RANGE&&flr(m.y)==flr(P.y));
@@ -449,7 +449,7 @@ if(S.got>=1){S.laughT-=dt;if(S.laughT<=0){laugh();S.laughT=rr(8,22)}}
 S.scrT-=dt;if(S.scrT<=0){scream(rr(.3,.6),rr(1.6,3.4),rr(-1,1));S.scrT=rr(14,32)*(1-.55*S.R)}
 S.bfsT-=dt;if(S.bfsT<=0){bfs();S.bfsT=.25}
 const csp=CSP;if(S.mons.length)updMons(dt);
-if(S.got>=3&&!dev){if(!S.ru){S.ruT-=dt;if(S.ruT<=0&&!spawnRu())S.ruT=.7}else{const r=S.ru;r.life-=dt;const dx=P.x-r.x,dy=P.y-r.y,d=Math.hypot(dx,dy);if(d<.75&&!S.hid&&!dev)jump();else{const sp=2*csp*dt;r.a=Math.atan2(dy,dx);if(d>.4)mv(r,dx/d*sp,dy/d*sp,.2)}if(r.life<=0){S.ru=null;S.ruT=ruGap()}}}}
+if(S.got>=3){if(!S.ru){S.ruT-=dt;if(S.ruT<=0&&!spawnRu())S.ruT=.7}else{const r=S.ru;r.life-=dt;const dx=P.x-r.x,dy=P.y-r.y,d=Math.hypot(dx,dy);if(d<.75&&!S.hid)jump();else{const sp=2*csp*dt;r.a=Math.atan2(dy,dx);if(d>.4)mv(r,dx/d*sp,dy/d*sp,.2)}if(r.life<=0){S.ru=null;S.ruT=ruGap()}}}}
 if(g=='final'&&P.y-2.5<1.0){S.stage='count';S.R=1;lvl(1);for(let y=10;y<M.h-1;y++)M.d[y*3+1]=0;S.turn=PI/2;S.cd=10;$('cd').style.display='block';$('cd').textContent=10;scream(1,10.5)}
 if(g=='count'){P.y=Math.max(P.y,3.5);S.cd-=dt;$('cd').textContent=Math.max(0,Math.ceil(S.cd));
 if(S.cd<=0){S.stage='caught';S.lock=true;S.turn=-PI/2;S.mon=null;S.pur={x:1.5,y:Math.max(1.5,P.y-20),a:PI/2};S.hbT=0;$('cd').style.display='none'}}
